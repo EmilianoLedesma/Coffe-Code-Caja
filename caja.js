@@ -1,42 +1,51 @@
 let pedidos = [];
 let total = 0;
 
+// Poblar el select con productos de cocina.js
+window.onload = function () {
+    const select = document.getElementById("selector-producto");
+    for (let i = 0; i < productoscocina.length; i++) {
+        select.innerHTML += `<option value="${productoscocina[i].id}">${productoscocina[i].nombre} - $${productoscocina[i].precio}</option>`;
+    }
+};
 
-        for (let i = 0; i < productoscocina.length; i++) {
-            let respuesta = prompt(
-                "MENU:\n" +
-                "1. Enchiladas verdes $25.99\n" +
-                "2. Chile relleno $45.50\n" +
-                "3. Hamburguesa clasica $65.00\n" +
-                "4. Tacos dorados $20.99\n" +
-                "5. Guajalote $48.50\n\n" +
-                "Ingresa el numero del producto (o 'no' para terminar):"
-            );
+// Agregar producto seleccionado al pedido
+function agregarPedido() {
+    const opcion = parseInt(document.getElementById("selector-producto").value);
+    const producto = productoscocina.find(p => p.id === opcion);
 
-            if (respuesta === "no") break;
+    if (producto) {
+        pedidos.push(producto);
+        const { nombre } = producto; // destructuring
+        console.log("Pedido agregado:", nombre);
+        actualizarVista();
+    }
+}
 
-            let opcion = parseInt(respuesta);
-            let producto = productoscocina[opcion - 1];
+// Actualizar tarjetas y total
+function actualizarVista() {
+    const cuerpo = document.getElementById("cuerpo-tabla");
+    cuerpo.innerHTML = "";
 
-            if (producto) {
-                pedidos.push(producto);
-            }
-        }
+    for (let i = 0; i < pedidos.length; i++) {
+        const { id, nombre, precio } = pedidos[i]; // destructuring
+        cuerpo.innerHTML += `
+            <div class="producto-item">
+                <div class="producto-info">
+                    <span class="producto-nombre">${nombre}</span>
+                    <span class="producto-id">ID: ${id}</span>
+                </div>
+                <span class="producto-precio">$${precio.toFixed(2)}</span>
+            </div>
+        `;
+    }
 
-        function mostrarTotal() {
-            for (let i = 0; i < pedidos.length; i++) {
-                total = total + pedidos[i].precio;
-            }
-            console.log("Total del pedido: $" + total.toFixed(2));
-            document.getElementById("total").textContent = "Total del pedido: $" + total.toFixed(2);
-        }
+    // reduce con destructuring para calcular subtotal
+    const subtotal = pedidos.reduce((acumulado, { precio }) => acumulado + precio, 0);
+    const iva = subtotal * 0.16;
+    total = subtotal + iva;
 
-        mostrarTotal();
-
-        console.log("Pedidos realizados:");
-        console.table(pedidos);
-
-        const cuerpo = document.getElementById("cuerpo-tabla");
-        for (let i = 0; i < pedidos.length; i++) {
-            cuerpo.innerHTML += "<tr><td>" + pedidos[i].id + "</td><td>" + pedidos[i].nombre + "</td><td>$" + pedidos[i].precio + "</td></tr>";
-        };
+    document.getElementById("subtotal").textContent = "$" + subtotal.toFixed(2);
+    document.getElementById("iva").textContent      = "$" + iva.toFixed(2);
+    document.getElementById("total").textContent    = "$" + total.toFixed(2);
+}
